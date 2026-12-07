@@ -1,0 +1,9 @@
+# Qwen3-Omni single-NPU validation
+
+The streaming sample uses a generated red square, a generated 440 Hz tone and a prompt asking for the image color. `input.json` is the exact request, including both inputs encoded as data URIs. POST it to `/v1/chat/completions` on a server using the alias `qwen3omni`. The seed is 42. The expected answer names red.
+
+`events.jsonl` contains the streamed response events with client elapsed times, including the terminal event and encoded audio chunks. `response.txt` contains the model-generated text. `response.wav` contains the model-generated audio assembled in arrival order. `sample-stage-timings.txt` contains the server's timing line for the same request. Revision for this sample: `1d5753dcb9e9505fe811dbd0b212f17667374123`.
+
+`review-c5.jsonl` contains the 100 timed synthetic Business request records at concurrency 5. A successful request returned both text and audio and reached the terminal event. `review-c5.json` contains wall time, nearest-rank P90 first-audio time in seconds and completed requests per second. `benchmark-stage-timings.txt` contains server timing records from that instance, including smoke and warmup traffic. Server stage times can overlap. The Business replay used 5.2 seconds of synthetic audio and ten frames per request, a 128-token limit and seed 42. `benchmark-manifest.sha256` identifies the replay manifest. The captioning sample above was collected separately. Revision for the concurrency benchmark: `ddd41c24e365cd050dd778a04408db7628b362a0`.
+
+Both runs used Qwen/Qwen3-Omni-30B-A3B-Instruct, BF16, one Ascend950DT_9572, CANN 9.3.0, vLLM 0.34.0 (`62d4bc3`), torch-npu 2.10.0.post7 and Transformers 5.19.0. The deploy file is `vllm_omni/deploy/qwen3_omni_moe_single_npu_full.yaml` at the cited revisions. Only explanatory comments changed between them.
